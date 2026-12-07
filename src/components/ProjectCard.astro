@@ -1,8 +1,17 @@
 ---
 const { project, index = 0 } = Astro.props;
 const d = project.data;
-// What the sort buttons match against: the role, the format and any tags.
-const match = [d.role, d.format, ...d.tags].filter(Boolean).join('|');
+// What the sort buttons match against: the role, the format, any tags, plus two plain words
+// ("Directed" for anything Brian directed, "Commercial" for spots) so the buttons can say it simply.
+const directed = d.role === 'DP & Director' || d.role === 'Director';
+const match = [d.role, d.format, ...d.tags, directed && 'Directed', /^commercial/i.test(d.format) && 'Commercial']
+  .filter(Boolean).join('|');
+// "Commercial :30" reads as ":30 spot" on the slate.
+const len = d.format.match(/:\d+/)?.[0];
+const kind = /^commercial/i.test(d.format) ? (len ? `${len} spot` : 'Spot') : d.format;
+const director = d.credits.find(([r]) => r === 'Director')?.[1];
+const roleBits = directed ? [] : [d.role, director && director !== 'Brian Myers' ? `Dir. ${director}` : ''];
+const no = String(index + 1).padStart(2, '0');
 ---
 <a class="card" href={`/work/${project.id}/`} data-match={match}>
   <div class="frame">
@@ -14,8 +23,11 @@ const match = [d.role, d.format, ...d.tags].filter(Boolean).join('|');
     )}
   </div>
   <div class="card-meta">
+    <p class="what">
+      {[d.title, kind].filter(Boolean).join(' · ')}
+      {directed ? <> · <em>{d.role === 'Director' ? 'Directed' : 'Directed + DP'}</em></> : roleBits.filter(Boolean).map((b) => ` · ${b}`).join('')}
+    </p>
+    <span class="no">[{no}]</span>
     <h3>{d.client}</h3>
-    {d.role === 'DP & Director' ? <span class="tag">Dir + DP</span> : <span></span>}
-    <p class="mono">{[d.title, d.format, d.role === 'DP & Director' ? '' : d.role].filter(Boolean).join(' · ')}</p>
   </div>
 </a>

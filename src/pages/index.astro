@@ -5,53 +5,54 @@ import WorkGrid from '../components/WorkGrid.astro';
 import { site } from '../site';
 
 const all = (await getCollection('projects')).sort((a, b) => a.data.order - b.data.order);
-const featured = all.filter((p) => p.data.featured);
+// The home grid: every client job. Personal pieces and the interview reel live on the work page and in the frame strip.
+const work = all.filter((p) => !p.data.tags.includes('Personal') && p.id !== 'interviews');
 // The frame strip: interview and cine-doc stills.
 const interviews = all.find((p) => p.id === 'interviews');
 const frames = interviews ? [interviews.data.image, ...interviews.data.stills] : [];
 const tel = site.phone.replace(/\D/g, '');
+const [first, ...rest] = site.name.toUpperCase().split(' ');
 ---
-<Base>
-  <img class="opener" src="/images/frames/river.jpg" alt="A mother and son embrace waist-deep in a river at dusk while a man looks on" fetchpriority="high" />
-  <section class="wrap slate">
-    <h1>{site.name}</h1>
-    <dl>
-      <dt>Role</dt><dd>Director of photography / Director</dd>
-      <dt>Work</dt><dd>Commercial · Cine-doc · Branded film</dd>
-      <dt>Base</dt><dd>{site.location}</dd>
-    </dl>
-  </section>
-
-  <section class="wrap section">
-    <div class="section-head">
-      <h2>Selected work</h2>
+<Base overlay>
+  <section class="hero" aria-label="Opening frame">
+    <div class="hero-frame">
+      <img src="/images/frames/river.jpg" alt="A mother and son embrace waist-deep in a river at dusk while a man looks on" fetchpriority="high" />
     </div>
-    <WorkGrid projects={featured} filters={[]} columns={3} />
-    <a class="all-work" href="/work/"><span>See all work</span><span aria-hidden="true">→</span></a>
+    <h1 class="hero-name wrap">
+      <span class="first"><span>{first}</span></span>
+      <span class="line">Director of photography and director.<br />Commercial, cine-doc, branded film.</span>
+      <span class="last"><span>{rest.join(' ')}</span></span>
+    </h1>
   </section>
 
-  <section class="wrap section">
-    <div class="section-head">
+  <section class="work-band" id="work" aria-label="Work">
+    <div class="wrap">
+      <div class="band-head">
+        <h2>Work</h2>
+      </div>
+      <WorkGrid projects={work} columns={2} />
+    </div>
+  </section>
+
+  <section class="wrap frames" id="frames" aria-label="Frames">
+    <div class="band-head">
       <h2>Frames</h2>
-      <span class="mono">Scroll →</span>
+      <span class="mono">Interviews &amp; cine-doc · Scroll →</span>
     </div>
-    <div class="strip" tabindex="0" aria-label="Frames">
+    <div class="strip" tabindex="0" aria-label="Frames, scroll sideways">
       {frames.map((src) => <img src={src} alt="" loading="lazy" />)}
     </div>
   </section>
 
-  <section class="bone" aria-label="Contact">
-    <div class="wrap">
-    <dl class="roll">
-      <dt>Director of photography</dt><dd>{site.name}</dd>
-      <dt>Director</dt><dd>{site.name}</dd>
-      <div class="gap" role="presentation"></div>
-      <dt>Email</dt><dd><a href={`mailto:${site.email}`}>{site.email}</a></dd>
-      <dt>Call / text</dt><dd><a href={`tel:${tel}`}>{site.phone}</a></dd>
-      <dt>Instagram</dt><dd><a href={site.instagram} target="_blank" rel="noopener">@brianmyersdp</a></dd>
-      <div class="gap" role="presentation"></div>
-      <dt>Selected clients</dt><dd class="list">{site.clients.join(', ')}</dd>
-    </dl>
-    </div>
+  <section class="wrap call" id="contact" aria-label="Contact">
+    <p class="mono">{site.location} · Available everywhere</p>
+    <a class="call-email" href={`mailto:${site.email}`}>{site.email}</a>
+    <p class="call-more mono">
+      <a href={`tel:${tel}`}>{site.phone}</a>
+      <a href={site.instagram} target="_blank" rel="noopener">@brianmyersdp</a>
+    </p>
+    <ul class="call-clients" aria-label="Selected clients">
+      {site.clients.map((c) => <li>{c}</li>)}
+    </ul>
   </section>
 </Base>

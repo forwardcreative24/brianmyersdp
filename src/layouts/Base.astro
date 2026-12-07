@@ -6,8 +6,10 @@ interface Props {
   title?: string;
   description?: string;
   image?: string;
+  // The home page lays the header over the opening frame.
+  overlay?: boolean;
 }
-const { title, description = site.description, image } = Astro.props;
+const { title, description = site.description, image, overlay = false } = Astro.props;
 const fullTitle = title ? `${title} | ${site.name}, ${site.title}` : `${site.name} | ${site.title} in ${site.location}`;
 const path = Astro.url.pathname;
 // Link previews need an absolute URL; pages without a still share the default card.
@@ -20,7 +22,7 @@ const tel = site.phone.replace(/\D/g, '');
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="theme-color" content="#24272b" />
+    <meta name="theme-color" content="#1d1f22" />
     <title>{fullTitle}</title>
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />
@@ -37,10 +39,10 @@ const tel = site.phone.replace(/\D/g, '');
     <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=2" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,300..900&family=IBM+Plex+Mono:wght@400;500&display=swap" />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Instrument+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" />
   </head>
   <body id="top">
-    <header class="masthead wrap">
+    <header class:list={['masthead wrap', { 'masthead--over': overlay }]}>
       <a class:list={['wordmark', `wordmark--${site.wordmark}`]} href="/">
         <span class="wm-name">{site.name}</span>
         {site.wordmark !== 'name' && <span class="wm-title">{site.title}</span>}
@@ -83,20 +85,17 @@ const tel = site.phone.replace(/\D/g, '');
       <slot />
     </main>
     <footer class="footer wrap">
-      <div class="footer-grid">
-        <nav class="big-nav" aria-label="Footer">
-          <a href="/">Home</a>
-          {nav.map((n) => <a href={n.href}>{n.label}</a>)}
-        </nav>
-        <dl class="footer-meta">
-          <div><dt>Email</dt><dd><a href={`mailto:${site.email}`}>{site.email}</a></dd></div>
-          <div><dt>Call / text</dt><dd><a href={`tel:${tel}`}>{site.phone}</a></dd></div>
-          <div><dt>Based in</dt><dd>{site.location}</dd></div>
-          <div><dt>Social</dt><dd><a href={site.instagram} target="_blank" rel="noopener">Instagram</a></dd></div>
-        </dl>
+      <nav class="big-nav" aria-label="Footer">
+        <a href="/">Home</a>
+        {nav.map((n) => <a href={n.href}>{n.label}</a>)}
+      </nav>
+      <div class="footer-info">
+        <p class="footer-bio">{site.name} is a director of photography and director based in {site.location}, shooting commercials, cine-doc and branded film.</p>
+        <p class="footer-links"><a href={`mailto:${site.email}`}>{site.email}</a><a href={`tel:${tel}`}>{site.phone}</a><a href={site.instagram} target="_blank" rel="noopener">Instagram</a></p>
+        <a class="mono footer-kit" href="/gear/">+ Owner-operator package</a>
       </div>
       <div class="footer-base mono">
-        <span><span class="clock">--:--:--</span> · {site.location}</span>
+        <span class="clock-line"><span class="clock">--:--:--</span> · {site.location}</span>
         <span>© {new Date().getFullYear()} {site.name}</span>
         <a href="#top">Back to top ↑</a>
       </div>
