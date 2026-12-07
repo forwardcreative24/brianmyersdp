@@ -5,20 +5,54 @@ import WorkGrid from '../components/WorkGrid.astro';
 import { site } from '../site';
 
 const all = (await getCollection('projects')).sort((a, b) => a.data.order - b.data.order);
-const featured = all.filter((p) => p.data.featured);
+// The home grid: every client job. Personal pieces and the interview reel live on the work page and in the frame strip.
+const work = all.filter((p) => !p.data.tags.includes('Personal') && p.id !== 'interviews');
+// The frame strip: interview and cine-doc stills.
+const interviews = all.find((p) => p.id === 'interviews');
+const frames = interviews ? [interviews.data.image, ...interviews.data.stills] : [];
+const tel = site.phone.replace(/\D/g, '');
+const [first, ...rest] = site.name.toUpperCase().split(' ');
 ---
-<Base>
-  <section class="wrap section section--first">
-    <div class="section-head">
-      <h2>Selected work</h2>
+<Base overlay>
+  <section class="hero" aria-label="Opening frame">
+    <div class="hero-frame">
+      <img src="/images/frames/river.jpg" alt="A mother and son embrace waist-deep in a river at dusk while a man looks on" fetchpriority="high" />
     </div>
-    <WorkGrid projects={featured} filters={[]} />
-    <a class="all-work" href="/work/"><span>See all work</span><span aria-hidden="true">→</span></a>
+    <h1 class="hero-name wrap">
+      <span class="first"><span>{first}</span></span>
+      <span class="line">Director of photography and director.<br />Commercial, cine-doc, branded film.</span>
+      <span class="last"><span>{rest.join(' ')}</span></span>
+    </h1>
   </section>
 
-  <section class="wrap section clients">
-    <p class="kicker">Worked with</p>
-    <p class="client-list">{site.clients.join(' · ')}</p>
+  <section class="work-band" id="work" aria-label="Work">
+    <div class="wrap">
+      <div class="band-head">
+        <h2>Work</h2>
+      </div>
+      <WorkGrid projects={work} columns={2} />
+    </div>
   </section>
 
+  <section class="wrap frames" id="frames" aria-label="Frames">
+    <div class="band-head">
+      <h2>Frames</h2>
+      <span class="mono">Interviews &amp; cine-doc · Scroll →</span>
+    </div>
+    <div class="strip" tabindex="0" aria-label="Frames, scroll sideways">
+      {frames.map((src) => <img src={src} alt="" loading="lazy" />)}
+    </div>
+  </section>
+
+  <section class="wrap call" id="contact" aria-label="Contact">
+    <p class="mono">{site.location} · Available everywhere</p>
+    <a class="call-email" href={`mailto:${site.email}`}>{site.email}</a>
+    <p class="call-more mono">
+      <a href={`tel:${tel}`}>{site.phone}</a>
+      <a href={site.instagram} target="_blank" rel="noopener">@brianmyersdp</a>
+    </p>
+    <ul class="call-clients" aria-label="Selected clients">
+      {site.clients.map((c) => <li>{c}</li>)}
+    </ul>
+  </section>
 </Base>

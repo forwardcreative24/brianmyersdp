@@ -1,13 +1,18 @@
 ---
 import ProjectCard from './ProjectCard.astro';
 import { site } from '../site';
-// columns: 2 (home page) or 3 (the work page, so it doesn't look like the home grid).
+// columns: 2 (home page, big frames) or 3 (the work page, denser).
 const { projects, filters = site.filters, columns = 2 } = Astro.props;
+// How many projects each button shows, set small beside its label.
+const norm = (s: string) => s.toLowerCase().replace(/s$/, '');
+const directed = (r: string) => r === 'DP & Director' || r === 'Director';
+const words = (p: any) => [p.data.role, p.data.format, ...p.data.tags, directed(p.data.role) && 'Directed', /^commercial/i.test(p.data.format) && 'Commercial'].filter(Boolean) as string[];
+const count = (f: string, i: number) => i === 0 ? projects.length : projects.filter((p: any) => words(p).some((w) => norm(w) === norm(f))).length;
 ---
 <div class="work">
   {filters.length > 1 && (
     <div class="filters" role="group" aria-label="Sort the work">
-      {filters.map((f, i) => <button type="button" class="filter mono" aria-pressed={i === 0 ? 'true' : 'false'} data-filter={i === 0 ? '' : f}>{f}</button>)}
+      {filters.map((f, i) => <button type="button" class="filter" aria-pressed={i === 0 ? 'true' : 'false'} data-filter={i === 0 ? '' : f}>{f}<sup>{count(f, i)}</sup></button>)}
     </div>
   )}
   <div class:list={['grid', { 'grid--three': columns === 3 }]}>
